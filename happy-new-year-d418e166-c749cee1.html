@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="en">
+<!--
+  The flower animation in this file is adapted from "Flower" by NAVEEN KUMAWAT
+  (https://github.com/naveen-kumawat/Flower), used under the MIT License:
+
+  MIT License
+
+  Copyright (c) 2024 NAVEEN KUMAWAT
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#04060f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>hello lomy</title>
+<style>
+:root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { height: 100%; background: #03060f; }
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #0a1730 0%, #071026 26%, #040814 56%, #010207 100%);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+  #stars { z-index: 1; }
+  #fx { z-index: 2; }
+
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6vw;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px) scale(0.992);
+    transition: opacity .75s ease, transform .75s ease, visibility 0s linear .75s;
+    pointer-events: none;
+  }
+  .stage.on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .75s ease, transform .75s ease, visibility 0s;
+  }
+
+  .serif {
+    font-family: Didot, "Bodoni MT", "Playfair Display", "Hoefler Text", Garamond, Georgia, "Times New Roman", serif;
+  }
+
+  /* 1 - hello lomy */
+  #st-hello h1 {
+    margin: 0;
+    font-family: Didot, "Bodoni MT", "Playfair Display", "Hoefler Text", Garamond, Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(34px, 11vw, 82px);
+    line-height: 1.1;
+    color: #fdf1dd;
+    text-align: center;
+    text-shadow:
+      0 0 1px rgba(0,0,0,.9),
+      0 3px 14px rgba(0,0,0,.8),
+      0 0 34px rgba(255,200,140,.22);
+  }
+
+  /* 2 - Salma */
+  #st-name h1 {
+    --y: min(28vh, calc(var(--btop, 52vh) - 150px));
+    transform: translateY(calc(var(--y) - 50vh));
+    margin: 0;
+    font-family: Didot, "Bodoni MT", "Playfair Display", "Hoefler Text", Garamond, Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(48px, 18vw, 150px);
+    line-height: 1;
+    letter-spacing: 0.005em;
+    color: #fff7ea;
+    text-align: center;
+    text-shadow:
+      0 0 1px rgba(0,0,0,.95),
+      0 3px 10px rgba(0,0,0,.9),
+      0 6px 40px rgba(0,0,0,.8),
+      0 0 30px rgba(255,197,138,.28),
+      0 0 80px rgba(255,170,90,.16);
+  }
+
+  /* 3 - flowers, no text over the bouquet */
+  #st-garden { padding: 0; }
+
+  /* 4 - finale */
+  #st-final { padding: 0 5vw; align-items: flex-start; padding-top: 10vh; }
+  #scrim {
+    position: absolute;
+    left: 50%;
+    top: 20%;
+    width: 160vw;
+    height: 130vh;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(closest-side,
+      rgba(2,5,14,.55) 0%,
+      rgba(2,5,14,.38) 30%,
+      rgba(2,5,14,.18) 55%,
+      rgba(2,5,14,.05) 78%,
+      rgba(2,5,14,0) 100%);
+  }
+  #core { position: relative; text-align: center; }
+  #title {
+    margin: 0;
+    font-family: Didot, "Bodoni MT", "Playfair Display", "Hoefler Text", Garamond, Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(46px, 15.2vw, 128px);
+    line-height: 0.96;
+    letter-spacing: 0.004em;
+    color: #fff7ea;
+    text-shadow:
+      0 0 1px rgba(0,0,0,.95),
+      0 2px 6px rgba(0,0,0,.90),
+      0 4px 22px rgba(0,0,0,.85),
+      0 10px 60px rgba(0,0,0,.70),
+      0 0 26px rgba(255,197,138,.30),
+      0 0 70px rgba(255,170,90,.18);
+  }
+  #title span { display: block; }
+  #name-final {
+    margin: clamp(10px, 3.6vw, 26px) 0 0;
+    font-family: Didot, "Bodoni MT", "Playfair Display", "Hoefler Text", Garamond, Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: clamp(19px, 5.4vw, 40px);
+    line-height: 1.25;
+    color: #ffe7c4;
+    letter-spacing: 0;
+    text-shadow:
+      0 0 1px rgba(0,0,0,.90),
+      0 2px 8px rgba(0,0,0,.90),
+      0 6px 26px rgba(0,0,0,.80),
+      0 0 22px rgba(255,190,120,.35);
+  }
+  body.finale .flower-stage { opacity: 0.4; }
+</style>
+<style>
+/* ---------- flower animation, adapted from github.com/naveen-kumawat/Flower (MIT) ---------- */
+.flower-stage,
+.flower-stage *,
+.flower-stage *::after,
+.flower-stage *::before {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --dark-color: #000;
+}
+
+.flower-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  perspective: 1000px;
+  padding: 0 0 3vmin;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1.6s ease;
+}
+
+.flowers {
+  position: relative;
+  transform: scale(var(--fs, 0.9));
+}
+
+.flower {
+  position: absolute;
+  bottom: 10vmin;
+  transform-origin: bottom center;
+  z-index: 10;
+  --fl-speed: 0.8s;
+}
+.flower--1 {
+  animation: moving-flower-1 4s linear infinite;
+}
+.flower--1 .flower__line {
+  height: 70vmin;
+  animation-delay: 0.3s;
+}
+.flower--1 .flower__line__leaf--1 {
+  animation: blooming-leaf-right var(--fl-speed) 1.6s backwards;
+}
+.flower--1 .flower__line__leaf--2 {
+  animation: blooming-leaf-right var(--fl-speed) 1.4s backwards;
+}
+.flower--1 .flower__line__leaf--3 {
+  animation: blooming-leaf-left var(--fl-speed) 1.2s backwards;
+}
+.flower--1 .flower__line__leaf--4 {
+  animation: blooming-leaf-left var(--fl-speed) 1s backwards;
+}
+.flower--1 .flower__line__leaf--5 {
+  animation: blooming-leaf-right var(--fl-speed) 1.8s backwards;
+}
+.flower--1 .flower__line__leaf--6 {
+  animation: blooming-leaf-left var(--fl-speed) 2s backwards;
+}
+.flower--2 {
+  left: 50%;
+  transform: rotate(20deg);
+  animation: moving-flower-2 4s linear infinite;
+}
+.flower--2 .flower__line {
+  height: 60vmin;
+  animation-delay: 0.6s;
+}
+.flower--2 .flower__line__leaf--1 {
+  animation: blooming-leaf-right var(--fl-speed) 1.9s backwards;
+}
+.flower--2 .flower__line__leaf--2 {
+  animation: blooming-leaf-right var(--fl-speed) 1.7s backwards;
+}
+.flower--2 .flower__line__leaf--3 {
+  animation: blooming-leaf-left var(--fl-speed) 1.5s backwards;
+}
+.flower--2 .flower__line__leaf--4 {
+  animation: blooming-leaf-left var(--fl-speed) 1.3s backwards;
+}
+.flower--3 {
+  left: 50%;
+  transform: rotate(-15deg);
+  animation: moving-flower-3 4s linear infinite;
+}
+.flower--3 .flower__line {
+  animation-delay: 0.9s;
+}
+.flower--3 .flower__line__leaf--1 {
+  animation: blooming-leaf-right var(--fl-speed) 2.5s backwards;
+}
+.flower--3 .flower__line__leaf--2 {
+  animation: blooming-leaf-right var(--fl-speed) 2.3s backwards;
+}
+.flower--3 .flower__line__leaf--3 {
+  animation: blooming-leaf-left var(--fl-speed) 2.1s backwards;
+}
+.flower--3 .flower__line__leaf--4 {
+  animation: blooming-leaf-left var(--fl-speed) 1.9s backwards;
+}
+.flower__leafs {
+  position: relative;
+  animation: blooming-flower 2s backwards;
+}
+.flower__leafs--1 {
+  animation-delay: 1.1s;
+}
+.flower__leafs--2 {
+  animation-delay: 1.4s;
+}
+.flower__leafs--3 {
+  animation-delay: 1.7s;
+}
+.flower__leafs::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  width: 8vmin;
+  height: 8vmin;
+  background-color: #6bf0ff;
+  filter: blur(10vmin);
+}
+.flower__leaf {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 8vmin;
+  height: 11vmin;
+  border-radius: 51% 49% 47% 53% / 44% 45% 55% 69%;
+  background-color: #a7ffee;
+  background-image: linear-gradient(to top, #54b8aa, #a7ffee);
+  transform-origin: bottom center;
+  opacity: 0.9;
+  box-shadow: inset 0 0 2vmin rgba(255, 255, 255, 0.5);
+}
+.flower__leaf--1 {
+  transform: translate(-10%, 1%) rotateY(40deg) rotateX(-50deg);
+}
+.flower__leaf--2 {
+  transform: translate(-50%, -4%) rotateX(40deg);
+}
+.flower__leaf--3 {
+  transform: translate(-90%, 0%) rotateY(45deg) rotateX(50deg);
+}
+.flower__leaf--4 {
+  width: 8vmin;
+  height: 8vmin;
+  transform-origin: bottom left;
+  border-radius: 4vmin 10vmin 4vmin 4vmin;
+  transform: translate(-0%, 18%) rotateX(70deg) rotate(-43deg);
+  background-image: linear-gradient(to top, #39c6d6, #a7ffee);
+  z-index: 1;
+  opacity: 0.8;
+}
+.flower__white-circle {
+  position: absolute;
+  left: -3.5vmin;
+  top: -3vmin;
+  width: 9vmin;
+  height: 4vmin;
+  border-radius: 50%;
+  background-color: #fff;
+}
+.flower__white-circle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  width: 60%;
+  height: 60%;
+  border-radius: inherit;
+  background-image: repeating-linear-gradient(300deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(67.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(112.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(112.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(22.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(22.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(157.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(67.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(67.5deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px), linear-gradient(90deg, rgb(255, 235, 18), rgb(255, 206, 0));
+}
+.flower__line {
+  height: 55vmin;
+  width: 1.5vmin;
+  background-image: linear-gradient(to left, rgba(0, 0, 0, 0.2), transparent, rgba(255, 255, 255, 0.2)), linear-gradient(to top, transparent 10%, #14757a, #39c6d6);
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.5);
+  animation: grow-flower-tree 4s backwards;
+}
+.flower__line__leaf {
+  --w: 7vmin;
+  --h: calc(var(--w) + 2vmin);
+  position: absolute;
+  top: 20%;
+  left: 90%;
+  width: var(--w);
+  height: var(--h);
+  border-top-right-radius: var(--h);
+  border-bottom-left-radius: var(--h);
+  background-image: linear-gradient(to top, rgba(20, 117, 122, 0.4), #39c6d6);
+}
+.flower__line__leaf--1 {
+  transform: rotate(70deg) rotateY(30deg);
+}
+.flower__line__leaf--2 {
+  top: 45%;
+  transform: rotate(70deg) rotateY(30deg);
+}
+.flower__line__leaf--3, .flower__line__leaf--4, .flower__line__leaf--6 {
+  border-top-right-radius: 0;
+  border-bottom-left-radius: 0;
+  border-top-left-radius: var(--h);
+  border-bottom-right-radius: var(--h);
+  left: -460%;
+  top: 12%;
+  transform: rotate(-70deg) rotateY(30deg);
+}
+.flower__line__leaf--4 {
+  top: 40%;
+}
+.flower__line__leaf--5 {
+  top: 0;
+  transform-origin: left;
+  transform: rotate(70deg) rotateY(30deg) scale(0.6);
+}
+.flower__line__leaf--6 {
+  top: -2%;
+  left: -450%;
+  transform-origin: right;
+  transform: rotate(-70deg) rotateY(30deg) scale(0.6);
+}
+.flower__light {
+  position: absolute;
+  bottom: 0vmin;
+  width: 1vmin;
+  height: 1vmin;
+  background-color: rgb(255, 251, 0);
+  border-radius: 50%;
+  filter: blur(0.2vmin);
+  animation: light-ans 4s linear infinite backwards;
+}
+.flower__light:nth-child(odd) {
+  background-color: #23f0ff;
+}
+.flower__light--1 {
+  left: -2vmin;
+  animation-delay: 1s;
+}
+.flower__light--2 {
+  left: 3vmin;
+  animation-delay: 0.5s;
+}
+.flower__light--3 {
+  left: -6vmin;
+  animation-delay: 0.3s;
+}
+.flower__light--4 {
+  left: 6vmin;
+  animation-delay: 0.9s;
+}
+.flower__light--5 {
+  left: -1vmin;
+  animation-delay: 1.5s;
+}
+.flower__light--6 {
+  left: -4vmin;
+  animation-delay: 3s;
+}
+.flower__light--7 {
+  left: 3vmin;
+  animation-delay: 2s;
+}
+.flower__light--8 {
+  left: -6vmin;
+  animation-delay: 3.5s;
+}
+.flower__grass {
+  --c: #159faa;
+  --line-w: 1.5vmin;
+  position: absolute;
+  bottom: 12vmin;
+  left: -7vmin;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 20;
+  transform-origin: bottom center;
+  transform: rotate(-48deg) rotateY(40deg);
+}
+.flower__grass--1 {
+  animation: moving-grass 2s linear infinite;
+}
+.flower__grass--2 {
+  left: 2vmin;
+  bottom: 10vmin;
+  transform: scale(0.5) rotate(75deg) rotateX(10deg) rotateY(-200deg);
+  opacity: 0.8;
+  z-index: 0;
+  animation: moving-grass--2 1.5s linear infinite;
+}
+.flower__grass--top {
+  width: 7vmin;
+  height: 10vmin;
+  border-top-right-radius: 100%;
+  border-right: var(--line-w) solid var(--c);
+  transform-origin: bottom center;
+  transform: rotate(-2deg);
+}
+.flower__grass--bottom {
+  margin-top: -2px;
+  width: var(--line-w);
+  height: 25vmin;
+  background-image: linear-gradient(to top, transparent, var(--c));
+}
+.flower__grass__leaf {
+  --size: 10vmin;
+  position: absolute;
+  width: calc(var(--size) * 2.1);
+  height: var(--size);
+  border-top-left-radius: var(--size);
+  border-top-right-radius: var(--size);
+  background-image: linear-gradient(to top, transparent, transparent 30%, var(--c));
+  z-index: 100;
+}
+.flower__grass__leaf--1 {
+  top: -6%;
+  left: 30%;
+  --size: 6vmin;
+  transform: rotate(-20deg);
+  animation: growing-grass-ans--1 2s 2.6s backwards;
+}
+@keyframes growing-grass-ans--1 {
+  0% {
+    transform-origin: bottom left;
+    transform: rotate(-20deg) scale(0);
+  }
+}
+.flower__grass__leaf--2 {
+  top: -5%;
+  left: -110%;
+  --size: 6vmin;
+  transform: rotate(10deg);
+  animation: growing-grass-ans--2 2s 2.4s linear backwards;
+}
+@keyframes growing-grass-ans--2 {
+  0% {
+    transform-origin: bottom right;
+    transform: rotate(10deg) scale(0);
+  }
+}
+.flower__grass__leaf--3 {
+  top: 5%;
+  left: 60%;
+  --size: 8vmin;
+  transform: rotate(-18deg) rotateX(-20deg);
+  animation: growing-grass-ans--3 2s 2.2s linear backwards;
+}
+@keyframes growing-grass-ans--3 {
+  0% {
+    transform-origin: bottom left;
+    transform: rotate(-18deg) rotateX(-20deg) scale(0);
+  }
+}
+.flower__grass__leaf--4 {
+  top: 6%;
+  left: -135%;
+  --size: 8vmin;
+  transform: rotate(2deg);
+  animation: growing-grass-ans--4 2s 2s linear backwards;
+}
+@keyframes growing-grass-ans--4 {
+  0% {
+    transform-origin: bottom right;
+    transform: rotate(2deg) scale(0);
+  }
+}
+.flower__grass__leaf--5 {
+  top: 20%;
+  left: 60%;
+  --size: 10vmin;
+  transform: rotate(-24deg) rotateX(-20deg);
+  animation: growing-grass-ans--5 2s 1.8s linear backwards;
+}
+@keyframes growing-grass-ans--5 {
+  0% {
+    transform-origin: bottom left;
+    transform: rotate(-24deg) rotateX(-20deg) scale(0);
+  }
+}
+.flower__grass__leaf--6 {
+  top: 22%;
+  left: -180%;
+  --size: 10vmin;
+  transform: rotate(10deg);
+  animation: growing-grass-ans--6 2s 1.6s linear backwards;
+}
+@keyframes growing-grass-ans--6 {
+  0% {
+    transform-origin: bottom right;
+    transform: rotate(10deg) scale(0);
+  }
+}
+.flower__grass__leaf--7 {
+  top: 39%;
+  left: 70%;
+  --size: 10vmin;
+  transform: rotate(-10deg);
+  animation: growing-grass-ans--7 2s 1.4s linear backwards;
+}
+@keyframes growing-grass-ans--7 {
+  0% {
+    transform-origin: bottom left;
+    transform: rotate(-10deg) scale(0);
+  }
+}
+.flower__grass__leaf--8 {
+  top: 40%;
+  left: -215%;
+  --size: 11vmin;
+  transform: rotate(10deg);
+  animation: growing-grass-ans--8 2s 1.2s linear backwards;
+}
+@keyframes growing-grass-ans--8 {
+  0% {
+    transform-origin: bottom right;
+    transform: rotate(10deg) scale(0);
+  }
+}
+.flower__grass__overlay {
+  position: absolute;
+  top: -10%;
+  right: 0%;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  filter: blur(1.5vmin);
+  z-index: 100;
+}
+.flower__g-long {
+  --w: 2vmin;
+  --h: 6vmin;
+  --c: #159faa;
+  position: absolute;
+  bottom: 10vmin;
+  left: -3vmin;
+  transform-origin: bottom center;
+  transform: rotate(-30deg) rotateY(-20deg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  animation: flower-g-long-ans 3s linear infinite;
+}
+@keyframes flower-g-long-ans {
+  0%, 100% {
+    transform: rotate(-30deg) rotateY(-20deg);
+  }
+  50% {
+    transform: rotate(-32deg) rotateY(-20deg);
+  }
+}
+.flower__g-long__top {
+  top: calc(var(--h) * -1);
+  width: calc(var(--w) + 1vmin);
+  height: var(--h);
+  border-top-right-radius: 100%;
+  border-right: 0.7vmin solid var(--c);
+  transform: translate(-0.7vmin, 1vmin);
+}
+.flower__g-long__bottom {
+  width: var(--w);
+  height: 50vmin;
+  transform-origin: bottom center;
+  background-image: linear-gradient(to top, transparent 30%, var(--c));
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(35% 0, 65% 1%, 100% 100%, 0% 100%);
+}
+.flower__g-right {
+  position: absolute;
+  bottom: 6vmin;
+  left: -2vmin;
+  transform-origin: bottom left;
+  transform: rotate(20deg);
+}
+.flower__g-right .leaf {
+  width: 30vmin;
+  height: 50vmin;
+  border-top-left-radius: 100%;
+  border-left: 2vmin solid #079097;
+  background-image: linear-gradient(to bottom, transparent, var(--dark-color) 60%);
+  -webkit-mask-image: linear-gradient(to top, transparent 30%, #079097 60%);
+}
+.flower__g-right--1 {
+  animation: flower-g-right-ans 2.5s linear infinite;
+}
+.flower__g-right--2 {
+  left: 5vmin;
+  transform: rotateY(-180deg);
+  animation: flower-g-right-ans--2 3s linear infinite;
+}
+.flower__g-right--2 .leaf {
+  height: 75vmin;
+  filter: blur(0.3vmin);
+  opacity: 0.8;
+}
+@keyframes flower-g-right-ans {
+  0%, 100% {
+    transform: rotate(20deg);
+  }
+  50% {
+    transform: rotate(24deg) rotateX(-20deg);
+  }
+}
+@keyframes flower-g-right-ans--2 {
+  0%, 100% {
+    transform: rotateY(-180deg) rotate(0deg) rotateX(-20deg);
+  }
+  50% {
+    transform: rotateY(-180deg) rotate(6deg) rotateX(-20deg);
+  }
+}
+.flower__g-front {
+  position: absolute;
+  bottom: 6vmin;
+  left: 2.5vmin;
+  z-index: 100;
+  transform-origin: bottom center;
+  transform: rotate(-28deg) rotateY(30deg) scale(1.04);
+  animation: flower__g-front-ans 2s linear infinite;
+}
+@keyframes flower__g-front-ans {
+  0%, 100% {
+    transform: rotate(-28deg) rotateY(30deg) scale(1.04);
+  }
+  50% {
+    transform: rotate(-35deg) rotateY(40deg) scale(1.04);
+  }
+}
+.flower__g-front__line {
+  width: 0.3vmin;
+  height: 20vmin;
+  background-image: linear-gradient(to top, transparent, #079097, transparent 100%);
+  position: relative;
+}
+.flower__g-front__leaf-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: bottom left;
+  transform: rotate(10deg);
+}
+.flower__g-front__leaf-wrapper:nth-child(even) {
+  left: 0vmin;
+  transform: rotateY(-180deg) rotate(5deg);
+  animation: flower__g-front__leaf-left-ans 1s ease-in backwards;
+}
+.flower__g-front__leaf-wrapper:nth-child(odd) {
+  animation: flower__g-front__leaf-ans 1s ease-in backwards;
+}
+.flower__g-front__leaf-wrapper--1 {
+  top: -8vmin;
+  transform: scale(0.7);
+  animation: flower__g-front__leaf-ans 1s 5.5s ease-in backwards !important;
+}
+.flower__g-front__leaf-wrapper--2 {
+  top: -8vmin;
+  transform: rotateY(-180deg) scale(0.7) !important;
+  animation: flower__g-front__leaf-left-ans-2 1s 4.6s ease-in backwards !important;
+}
+.flower__g-front__leaf-wrapper--3 {
+  top: -3vmin;
+  animation: flower__g-front__leaf-ans 1s 4.6s ease-in backwards;
+}
+.flower__g-front__leaf-wrapper--4 {
+  top: -3vmin;
+  transform: rotateY(-180deg) scale(0.9) !important;
+  animation: flower__g-front__leaf-left-ans-2 1s 4.6s ease-in backwards !important;
+}
+@keyframes flower__g-front__leaf-left-ans-2 {
+  0% {
+    transform: rotateY(-180deg) scale(0);
+  }
+}
+.flower__g-front__leaf-wrapper--5, .flower__g-front__leaf-wrapper--6 {
+  top: 2vmin;
+}
+.flower__g-front__leaf-wrapper--7, .flower__g-front__leaf-wrapper--8 {
+  top: 6.5vmin;
+}
+.flower__g-front__leaf-wrapper--2 {
+  animation-delay: 5.2s !important;
+}
+.flower__g-front__leaf-wrapper--3 {
+  animation-delay: 4.9s !important;
+}
+.flower__g-front__leaf-wrapper--5 {
+  animation-delay: 4.3s !important;
+}
+.flower__g-front__leaf-wrapper--6 {
+  animation-delay: 4.1s !important;
+}
+.flower__g-front__leaf-wrapper--7 {
+  animation-delay: 3.8s !important;
+}
+.flower__g-front__leaf-wrapper--8 {
+  animation-delay: 3.5s !important;
+}
+@keyframes flower__g-front__leaf-ans {
+  0% {
+    transform: rotate(10deg) scale(0);
+  }
+}
+@keyframes flower__g-front__leaf-left-ans {
+  0% {
+    transform: rotateY(-180deg) rotate(5deg) scale(0);
+  }
+}
+.flower__g-front__leaf {
+  width: 10vmin;
+  height: 10vmin;
+  border-radius: 100% 0% 0% 100% / 100% 100% 0% 0%;
+  box-shadow: inset 0 2px 1vmin hsla(184, 97%, 58%, 0.2);
+  background-image: linear-gradient(to bottom left, transparent, var(--dark-color)), linear-gradient(to bottom right, #159faa 50%, transparent 50%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom right, #159faa 50%, transparent 50%, transparent);
+  mask-image: linear-gradient(to bottom right, #159faa 50%, transparent 50%, transparent);
+}
+.flower__g-fr {
+  position: absolute;
+  bottom: -4vmin;
+  left: vmin;
+  transform-origin: bottom left;
+  z-index: 10;
+  animation: flower__g-fr-ans 2s linear infinite;
+}
+@keyframes flower__g-fr-ans {
+  0%, 100% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.flower__g-fr .leaf {
+  width: 30vmin;
+  height: 50vmin;
+  border-top-left-radius: 100%;
+  border-left: 2vmin solid #079097;
+  -webkit-mask-image: linear-gradient(to top, transparent 25%, #079097 50%);
+  position: relative;
+  z-index: 1;
+}
+.flower__g-fr__leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10vmin;
+  height: 10vmin;
+  border-radius: 100% 0% 0% 100% / 100% 100% 0% 0%;
+  box-shadow: inset 0 2px 1vmin hsla(184, 97%, 58%, 0.2);
+  background-image: linear-gradient(to bottom left, transparent, var(--dark-color) 98%), linear-gradient(to bottom right, #23f0ff 45%, transparent 50%, transparent);
+  -webkit-mask-image: linear-gradient(135deg, #159faa 40%, transparent 50%, transparent);
+}
+.flower__g-fr__leaf--1 {
+  left: 20vmin;
+  transform: rotate(45deg);
+  animation: flower__g-fr-leaft-ans-1 0.5s 5.2s linear backwards;
+}
+@keyframes flower__g-fr-leaft-ans-1 {
+  0% {
+    transform-origin: left;
+    transform: rotate(45deg) scale(0);
+  }
+}
+.flower__g-fr__leaf--2 {
+  left: 12vmin;
+  top: -7vmin;
+  transform: rotate(25deg) rotateY(-180deg);
+  animation: flower__g-fr-leaft-ans-6 0.5s 5s linear backwards;
+}
+.flower__g-fr__leaf--3 {
+  left: 15vmin;
+  top: 6vmin;
+  transform: rotate(55deg);
+  animation: flower__g-fr-leaft-ans-5 0.5s 4.8s linear backwards;
+}
+.flower__g-fr__leaf--4 {
+  left: 6vmin;
+  top: -2vmin;
+  transform: rotate(25deg) rotateY(-180deg);
+  animation: flower__g-fr-leaft-ans-6 0.5s 4.6s linear backwards;
+}
+.flower__g-fr__leaf--5 {
+  left: 10vmin;
+  top: 14vmin;
+  transform: rotate(55deg);
+  animation: flower__g-fr-leaft-ans-5 0.5s 4.4s linear backwards;
+}
+@keyframes flower__g-fr-leaft-ans-5 {
+  0% {
+    transform-origin: left;
+    transform: rotate(55deg) scale(0);
+  }
+}
+.flower__g-fr__leaf--6 {
+  left: 0vmin;
+  top: 6vmin;
+  transform: rotate(25deg) rotateY(-180deg);
+  animation: flower__g-fr-leaft-ans-6 0.5s 4.2s linear backwards;
+}
+@keyframes flower__g-fr-leaft-ans-6 {
+  0% {
+    transform-origin: right;
+    transform: rotate(25deg) rotateY(-180deg) scale(0);
+  }
+}
+.flower__g-fr__leaf--7 {
+  left: 5vmin;
+  top: 22vmin;
+  transform: rotate(45deg);
+  animation: flower__g-fr-leaft-ans-7 0.5s 4s linear backwards;
+}
+@keyframes flower__g-fr-leaft-ans-7 {
+  0% {
+    transform-origin: left;
+    transform: rotate(45deg) scale(0);
+  }
+}
+.flower__g-fr__leaf--8 {
+  left: -4vmin;
+  top: 15vmin;
+  transform: rotate(15deg) rotateY(-180deg);
+  animation: flower__g-fr-leaft-ans-8 0.5s 3.8s linear backwards;
+}
+@keyframes flower__g-fr-leaft-ans-8 {
+  0% {
+    transform-origin: right;
+    transform: rotate(15deg) rotateY(-180deg) scale(0);
+  }
+}
+
+.long-g {
+  position: absolute;
+  bottom: 25vmin;
+  left: -42vmin;
+  transform-origin: bottom left;
+}
+.long-g--1 {
+  bottom: 0vmin;
+  transform: scale(0.8) rotate(-5deg);
+}
+.long-g--1 .leaf {
+  -webkit-mask-image: linear-gradient(to top, transparent 40%, #079097 80%) !important;
+}
+.long-g--1 .leaf--1 {
+  --w: 5vmin;
+  --h: 60vmin;
+  left: -2vmin;
+  transform: rotate(3deg) rotateY(-180deg);
+}
+.long-g--2, .long-g--3 {
+  bottom: -3vmin;
+  left: -35vmin;
+  transform-origin: center;
+  transform: scale(0.6) rotateX(60deg);
+}
+.long-g--2 .leaf, .long-g--3 .leaf {
+  -webkit-mask-image: linear-gradient(to top, transparent 50%, #079097 80%) !important;
+}
+.long-g--2 .leaf--1, .long-g--3 .leaf--1 {
+  left: -1vmin;
+  transform: rotateY(-180deg);
+}
+.long-g--3 {
+  left: -17vmin;
+  bottom: 0vmin;
+}
+.long-g--3 .leaf {
+  -webkit-mask-image: linear-gradient(to top, transparent 40%, #079097 80%) !important;
+}
+.long-g--4 {
+  left: 25vmin;
+  bottom: -3vmin;
+  transform-origin: center;
+  transform: scale(0.6) rotateX(60deg);
+}
+.long-g--4 .leaf {
+  -webkit-mask-image: linear-gradient(to top, transparent 50%, #079097 80%) !important;
+}
+.long-g--5 {
+  left: 42vmin;
+  bottom: 0vmin;
+  transform: scale(0.8) rotate(2deg);
+}
+.long-g--6 {
+  left: 0vmin;
+  bottom: -20vmin;
+  z-index: 100;
+  filter: blur(0.3vmin);
+  transform: scale(0.8) rotate(2deg);
+}
+.long-g--7 {
+  left: 35vmin;
+  bottom: 20vmin;
+  z-index: -1;
+  filter: blur(0.3vmin);
+  transform: scale(0.6) rotate(2deg);
+  opacity: 0.7;
+}
+.long-g .leaf {
+  --w: 15vmin;
+  --h: 40vmin;
+  --c: #1aaa15;
+  position: absolute;
+  bottom: 0;
+  width: var(--w);
+  height: var(--h);
+  border-top-left-radius: 100%;
+  border-left: 2vmin solid var(--c);
+  -webkit-mask-image: linear-gradient(to top, transparent 20%, var(--dark-color));
+  transform-origin: bottom center;
+}
+.long-g .leaf--0 {
+  left: 2vmin;
+  animation: leaf-ans-1 4s linear infinite;
+}
+.long-g .leaf--1 {
+  --w: 5vmin;
+  --h: 60vmin;
+  animation: leaf-ans-1 4s linear infinite;
+}
+.long-g .leaf--2 {
+  --w: 10vmin;
+  --h: 40vmin;
+  left: -0.5vmin;
+  bottom: 5vmin;
+  transform-origin: bottom left;
+  transform: rotateY(-180deg);
+  animation: leaf-ans-2 3s linear infinite;
+}
+.long-g .leaf--3 {
+  --w: 5vmin;
+  --h: 30vmin;
+  left: -1vmin;
+  bottom: 3.2vmin;
+  transform-origin: bottom left;
+  transform: rotate(-10deg) rotateY(-180deg);
+  animation: leaf-ans-3 3s linear infinite;
+}
+
+@keyframes leaf-ans-1 {
+  0%, 100% {
+    transform: rotate(-5deg) scale(1);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.1);
+  }
+}
+@keyframes leaf-ans-2 {
+  0%, 100% {
+    transform: rotateY(-180deg) rotate(5deg);
+  }
+  50% {
+    transform: rotateY(-180deg) rotate(0deg) scale(1.1);
+  }
+}
+@keyframes leaf-ans-3 {
+  0%, 100% {
+    transform: rotate(-10deg) rotateY(-180deg);
+  }
+  50% {
+    transform: rotate(-20deg) rotateY(-180deg);
+  }
+}
+.grow-ans {
+  animation: grow-ans 2s var(--d) backwards;
+}
+
+@keyframes grow-ans {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+@keyframes light-ans {
+  0% {
+    opacity: 0;
+    transform: translateY(0vmin);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-5vmin) translateX(-2vmin);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-15vmin) translateX(2vmin);
+    filter: blur(0.2vmin);
+  }
+  75% {
+    transform: translateY(-20vmin) translateX(-2vmin);
+    filter: blur(0.2vmin);
+  }
+  100% {
+    transform: translateY(-30vmin);
+    opacity: 0;
+    filter: blur(1vmin);
+  }
+}
+@keyframes moving-flower-1 {
+  0%, 100% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes moving-flower-2 {
+  0%, 100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes moving-flower-3 {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(-20deg) rotateY(-10deg);
+  }
+}
+@keyframes blooming-leaf-right {
+  0% {
+    transform-origin: left;
+    transform: rotate(70deg) rotateY(30deg) scale(0);
+  }
+}
+@keyframes blooming-leaf-left {
+  0% {
+    transform-origin: right;
+    transform: rotate(-70deg) rotateY(30deg) scale(0);
+  }
+}
+@keyframes grow-flower-tree {
+  0% {
+    height: 0;
+    border-radius: 1vmin;
+  }
+}
+@keyframes blooming-flower {
+  0% {
+    transform: scale(0);
+  }
+}
+@keyframes moving-grass {
+  0%, 100% {
+    transform: rotate(-48deg) rotateY(40deg);
+  }
+  50% {
+    transform: rotate(-50deg) rotateY(40deg);
+  }
+}
+@keyframes moving-grass--2 {
+  0%, 100% {
+    transform: scale(0.5) rotate(75deg) rotateX(10deg) rotateY(-200deg);
+  }
+  50% {
+    transform: scale(0.5) rotate(79deg) rotateX(10deg) rotateY(-200deg);
+  }
+}
+.growing-grass {
+  animation: growing-grass-ans 1s 2s backwards;
+}
+
+@keyframes growing-grass-ans {
+  0% {
+    transform: scale(0);
+  }
+}
+.not-loaded .flower-stage * {
+  animation-play-state: paused !important;
+}
+</style>
+</head>
+<body class="not-loaded">
+<canvas id="stars"></canvas>
+
+<div class="flower-stage" id="flower-stage" aria-hidden="true">
+<div class="flowers">
+    <div class="flower flower--1">
+      <div class="flower__leafs flower__leafs--1">
+        <div class="flower__leaf flower__leaf--1"></div>
+        <div class="flower__leaf flower__leaf--2"></div>
+        <div class="flower__leaf flower__leaf--3"></div>
+        <div class="flower__leaf flower__leaf--4"></div>
+        <div class="flower__white-circle"></div>
+
+        <div class="flower__light flower__light--1"></div>
+        <div class="flower__light flower__light--2"></div>
+        <div class="flower__light flower__light--3"></div>
+        <div class="flower__light flower__light--4"></div>
+        <div class="flower__light flower__light--5"></div>
+        <div class="flower__light flower__light--6"></div>
+        <div class="flower__light flower__light--7"></div>
+        <div class="flower__light flower__light--8"></div>
+
+      </div>
+      <div class="flower__line">
+        <div class="flower__line__leaf flower__line__leaf--1"></div>
+        <div class="flower__line__leaf flower__line__leaf--2"></div>
+        <div class="flower__line__leaf flower__line__leaf--3"></div>
+        <div class="flower__line__leaf flower__line__leaf--4"></div>
+        <div class="flower__line__leaf flower__line__leaf--5"></div>
+        <div class="flower__line__leaf flower__line__leaf--6"></div>
+      </div>
+    </div>
+
+    <div class="flower flower--2">
+      <div class="flower__leafs flower__leafs--2">
+        <div class="flower__leaf flower__leaf--1"></div>
+        <div class="flower__leaf flower__leaf--2"></div>
+        <div class="flower__leaf flower__leaf--3"></div>
+        <div class="flower__leaf flower__leaf--4"></div>
+        <div class="flower__white-circle"></div>
+
+        <div class="flower__light flower__light--1"></div>
+        <div class="flower__light flower__light--2"></div>
+        <div class="flower__light flower__light--3"></div>
+        <div class="flower__light flower__light--4"></div>
+        <div class="flower__light flower__light--5"></div>
+        <div class="flower__light flower__light--6"></div>
+        <div class="flower__light flower__light--7"></div>
+        <div class="flower__light flower__light--8"></div>
+
+      </div>
+      <div class="flower__line">
+        <div class="flower__line__leaf flower__line__leaf--1"></div>
+        <div class="flower__line__leaf flower__line__leaf--2"></div>
+        <div class="flower__line__leaf flower__line__leaf--3"></div>
+        <div class="flower__line__leaf flower__line__leaf--4"></div>
+      </div>
+    </div>
+
+    <div class="flower flower--3">
+      <div class="flower__leafs flower__leafs--3">
+        <div class="flower__leaf flower__leaf--1"></div>
+        <div class="flower__leaf flower__leaf--2"></div>
+        <div class="flower__leaf flower__leaf--3"></div>
+        <div class="flower__leaf flower__leaf--4"></div>
+        <div class="flower__white-circle"></div>
+
+        <div class="flower__light flower__light--1"></div>
+        <div class="flower__light flower__light--2"></div>
+        <div class="flower__light flower__light--3"></div>
+        <div class="flower__light flower__light--4"></div>
+        <div class="flower__light flower__light--5"></div>
+        <div class="flower__light flower__light--6"></div>
+        <div class="flower__light flower__light--7"></div>
+        <div class="flower__light flower__light--8"></div>
+
+      </div>
+      <div class="flower__line">
+        <div class="flower__line__leaf flower__line__leaf--1"></div>
+        <div class="flower__line__leaf flower__line__leaf--2"></div>
+        <div class="flower__line__leaf flower__line__leaf--3"></div>
+        <div class="flower__line__leaf flower__line__leaf--4"></div>
+      </div>
+    </div>
+
+    <div class="grow-ans" style="--d:1.2s">
+      <div class="flower__g-long">
+        <div class="flower__g-long__top"></div>
+        <div class="flower__g-long__bottom"></div>
+      </div>
+    </div>
+
+    <div class="growing-grass">
+      <div class="flower__grass flower__grass--1">
+        <div class="flower__grass--top"></div>
+        <div class="flower__grass--bottom"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--1"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--2"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--3"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--4"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--5"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--6"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--7"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--8"></div>
+        <div class="flower__grass__overlay"></div>
+      </div>
+    </div>
+
+    <div class="growing-grass">
+      <div class="flower__grass flower__grass--2">
+        <div class="flower__grass--top"></div>
+        <div class="flower__grass--bottom"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--1"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--2"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--3"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--4"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--5"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--6"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--7"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--8"></div>
+        <div class="flower__grass__overlay"></div>
+      </div>
+    </div>
+
+    <div class="grow-ans" style="--d:2.4s">
+      <div class="flower__g-right flower__g-right--1">
+        <div class="leaf"></div>
+      </div>
+    </div>
+
+    <div class="grow-ans" style="--d:2.8s">
+      <div class="flower__g-right flower__g-right--2">
+        <div class="leaf"></div>
+      </div>
+    </div>
+
+    <div class="grow-ans" style="--d:2.8s">
+      <div class="flower__g-front">
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--1">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--2">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--3">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--4">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--5">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--6">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--7">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--8">
+          <div class="flower__g-front__leaf"></div>
+        </div>
+        <div class="flower__g-front__line"></div>
+      </div>
+    </div>
+
+    <div class="grow-ans" style="--d:3.2s">
+      <div class="flower__g-fr">
+        <div class="leaf"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--1"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--2"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--3"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--4"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--5"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--6"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--7"></div>
+        <div class="flower__g-fr__leaf flower__g-fr__leaf--8"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--0">
+      <div class="grow-ans" style="--d:3s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:2.2s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.4s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.6s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--1">
+      <div class="grow-ans" style="--d:3.6s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.8s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:4s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.2s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--2">
+      <div class="grow-ans" style="--d:4s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.2s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.4s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.6s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--3">
+      <div class="grow-ans" style="--d:4s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.2s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:3s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.6s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--4">
+      <div class="grow-ans" style="--d:4s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.2s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:3s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.6s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--5">
+      <div class="grow-ans" style="--d:4s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.2s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:3s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.6s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--6">
+      <div class="grow-ans" style="--d:4.2s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.4s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.6s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:4.8s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+
+    <div class="long-g long-g--7">
+      <div class="grow-ans" style="--d:3s">
+        <div class="leaf leaf--0"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.2s">
+        <div class="leaf leaf--1"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.5s">
+        <div class="leaf leaf--2"></div>
+      </div>
+      <div class="grow-ans" style="--d:3.6s">
+        <div class="leaf leaf--3"></div>
+      </div>
+    </div>
+</div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<section class="stage" id="st-hello"><h1>hello lomy</h1></section>
+
+<section class="stage" id="st-name"><h1 class="her" dir="auto">Salma</h1></section>
+
+<section class="stage" id="st-garden"></section>
+
+<section class="stage" id="st-final">
+  <div id="scrim"></div>
+  <div id="core">
+    <h1 id="title"><span>Happy</span><span>New Year</span></h1>
+    <p id="name-final" dir="auto">lomy</p>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===================== the only strings to edit ===================== */
+  var HELLO_LINE  = "hello lomy";  // opening line
+  var HER_NAME    = "Salma";       // her name, in the name stage only
+  var FINALE_NAME = "lomy";        // the name under "Happy New Year"
+  /* ==================================================================== */
+
+  var i, named = document.querySelectorAll(".her");
+  for (i = 0; i < named.length; i++) named[i].textContent = HER_NAME;
+  document.getElementById("name-final").textContent = FINALE_NAME;
+  document.querySelector("#st-hello h1").textContent = HELLO_LINE;
+
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var pick = function (a) { return a[(Math.random() * a.length) | 0]; };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var TAU = Math.PI * 2;
+
+  /* ============================ night sky ============================ */
+
+  var starsCv = document.getElementById("stars");
+  var sctx = starsCv.getContext("2d");
+  var W = 1, H = 1, DPR = 1;
+
+  function drawStars() {
+    var n = Math.round(Math.min(200, Math.max(70, (W * H) / 8200)));
+    sctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < n; i++) {
+      var x = Math.random() * W;
+      var y = Math.random() * H * 0.94;
+      var r = rnd(0.35, 1.15);
+      var a = rnd(0.14, 0.72);
+      var t = Math.random();
+      sctx.fillStyle = t < 0.14 ? "#cfe0ff" : (t < 0.28 ? "#ffe6c9" : "#ffffff");
+      /* thin the stars out toward the ground so they do not fight the
+         flower motes */
+      var fade = y > H * 0.42 ? 1 - 0.78 * Math.min(1, (y - H * 0.42) / (H * 0.58)) : 1;
+      sctx.globalAlpha = a * fade;
+      sctx.beginPath();
+      sctx.arc(x, y, r, 0, TAU);
+      sctx.fill();
+      if (r > 0.95 && Math.random() < 0.55) {
+        sctx.globalAlpha = a * fade * 0.28;
+        sctx.beginPath();
+        sctx.arc(x, y, r * 2.8, 0, TAU);
+        sctx.fill();
+      }
+    }
+    sctx.globalAlpha = 1;
+  }
+
+  function sizeSky() {
+    W = Math.max(1, window.innerWidth);
+    H = Math.max(1, window.innerHeight);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    starsCv.width = Math.round(W * DPR);
+    starsCv.height = Math.round(H * DPR);
+    sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawStars();
+  }
+
+
+  /* ============================ fireworks ============================ */
+
+  var FX = (function () {
+    var cv = document.getElementById("fx");
+    var ctx = cv.getContext("2d");
+    var coreEl = document.getElementById("core");
+    var S = 1, textBox = null, textTight = null;
+
+    var parts = [], rockets = [], pool = [];
+    var last = 0, launchAcc = 0, nextLaunch = 0.35, running = false, rafId = 0;
+
+    var HUES = [44, 40, 34, 14, 350, 336, 300, 268, 205, 190, 158];
+
+    function wrapHue(h) { h = h % 360; return h < 0 ? h + 360 : h; }
+
+    function measure() {
+      var r = coreEl.getBoundingClientRect();
+      var padX = Math.max(34, r.width * 0.12);
+      textBox = { x: r.left - padX, y: r.top - 26, w: r.width + padX * 2, h: r.height + 52 };
+      textTight = { x: r.left - 6, y: r.top - 6, w: r.width + 12, h: r.height + 12 };
+    }
+
+    function avoid(x, y) {
+      if (!textBox) return { x: x, y: y };
+      var t = textBox;
+      if (x > t.x && x < t.x + t.w && y > t.y && y < t.y + t.h) {
+        var above = t.y - 22;
+        if (above > H * 0.10) return { x: x, y: above };
+        var left = Math.max(t.x - 26, W * 0.08);
+        var right = Math.min(t.x + t.w + 26, W * 0.92);
+        return { x: (x - t.x < t.x + t.w - x) ? left : right, y: y };
+      }
+      return { x: x, y: y };
+    }
+
+    function makeParticle(x, y, vx, vy, hue, light, life, size, grav, drag, kind) {
+      var p = pool.pop() || {};
+      p.x = x; p.y = y; p.px = x; p.py = y;
+      p.vx = vx; p.vy = vy;
+      p.hue = hue;
+      p.color = "hsl(" + hue.toFixed(0) + ",100%," + light.toFixed(0) + "%)";
+      p.life = life; p.max = life;
+      p.size = size; p.grav = grav; p.drag = drag;
+      p.kind = kind || "spark";
+      p.maxR = 0;
+      return p;
+    }
+
+    function spark(x, y, vx, vy, hue, life, size, grav, drag) {
+      parts.push(makeParticle(x, y, vx, vy, wrapHue(hue), rnd(60, 78), life, size, grav, drag, "spark"));
+    }
+
+    function pickType() {
+      var r = Math.random();
+      if (r < 0.40) return "sphere";
+      if (r < 0.60) return "ring";
+      if (r < 0.86) return "willow";
+      return "double";
+    }
+
+    function burst(x, y, hue, type) {
+      var i, a, sp, n, base, G = S * 0.34, h2;
+
+      var f = makeParticle(x, y, 0, 0, hue, 90, 0.26, 0, 0, 0, "flash");
+      f.maxR = S * 0.115;
+      parts.push(f);
+
+      if (type === "ring") {
+        n = 48 + ((Math.random() * 16) | 0);
+        base = S * rnd(0.56, 0.70);
+        for (i = 0; i < n; i++) {
+          a = (i / n) * TAU + rnd(-0.02, 0.02);
+          sp = base * rnd(0.94, 1.06);
+          spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, hue + rnd(-9, 9), rnd(1.15, 1.6), rnd(1.4, 2.4), G * 0.5, 0.85);
+        }
+        n = 24;
+        base = S * 0.30;
+        for (i = 0; i < n; i++) {
+          a = Math.random() * TAU;
+          sp = base * rnd(0.2, 0.75);
+          spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, hue + rnd(-14, 14), rnd(0.7, 1.1), rnd(1.2, 2.0), G * 0.5, 1.2);
+        }
+      } else if (type === "willow") {
+        n = 58 + ((Math.random() * 26) | 0);
+        base = S * rnd(0.42, 0.58);
+        for (i = 0; i < n; i++) {
+          a = Math.random() * TAU;
+          sp = base * rnd(0.55, 1.0);
+          spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, hue + rnd(-12, 12), rnd(2.2, 3.1), rnd(1.6, 2.6), G * 1.85, 0.42);
+        }
+      } else if (type === "double") {
+        h2 = wrapHue(hue + 150 + rnd(-30, 30));
+        n = 52 + ((Math.random() * 20) | 0);
+        base = S * rnd(0.55, 0.72);
+        for (i = 0; i < n; i++) {
+          a = Math.random() * TAU;
+          sp = base * rnd(0.35, 1.0);
+          spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, hue + rnd(-10, 10), rnd(1.2, 1.8), rnd(1.3, 2.3), G, 0.95);
+        }
+        n = 44;
+        for (i = 0; i < n; i++) {
+          a = Math.random() * TAU;
+          sp = base * rnd(0.4, 0.95);
+          spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, h2 + rnd(-10, 10), rnd(1.1, 1.7), rnd(1.3, 2.2), G, 1.0);
+        }
+      } else {
+        n = 78 + ((Math.random() * 34) | 0);
+        base = S * rnd(0.60, 0.80);
+        for (i = 0; i < n; i++) {
+          a = Math.random() * TAU;
+          sp = base * rnd(0.42, 1.0);
+          spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, hue + rnd(-12, 12), rnd(1.3, 1.95), rnd(1.3, 2.5), G, 1.05);
+        }
+      }
+    }
+
+    function pickStartX() {
+      var opts = [];
+      if (textBox) {
+        var leftHi = textBox.x - 12, rightLo = textBox.x + textBox.w + 12;
+        if (leftHi > W * 0.04) opts.push([W * 0.02, leftHi]);
+        if (rightLo < W * 0.96) opts.push([rightLo, W * 0.98]);
+      }
+      if (!opts.length) return rnd(W * 0.14, W * 0.86);
+      var b = opts[(Math.random() * opts.length) | 0];
+      return rnd(b[0], b[1]);
+    }
+
+    function setPath(r, tx, ty) {
+      var target = (ty === undefined) ? rnd(H * 0.15, H * 0.46) : ty;
+      target = clamp(target, H * 0.14, H * 0.70);
+      var targetX = (tx === undefined) ? rnd(W * 0.12, W * 0.88) : tx;
+      var safe = avoid(targetX, target);
+      targetX = clamp(safe.x, W * 0.05, W * 0.95);
+      target = clamp(safe.y, H * 0.14, H * 0.74);
+
+      var startX = pickStartX();
+      var rise = rnd(0.55, 0.85);
+
+      r.x = r.px = startX;
+      r.y = r.py = H + 10;
+      r.vy = -(H + 10 - target) / rise;
+      r.vx = (targetX - startX) / rise;
+      r.ty = target;
+      r.hue = pick(HUES);
+      r.type = pickType();
+      r.delay = 0;
+      r.queued = false;
+    }
+
+    function launchRocket(tx, ty) {
+      var r = {};
+      setPath(r, tx, ty);
+      rockets.push(r);
+    }
+
+    function frame(now) {
+      if (!running) return;
+      rafId = requestAnimationFrame(frame);
+
+      if (!last) { last = now; return; }
+      var dt = (now - last) / 1000;
+      last = now;
+      if (dt > 0.05) dt = 0.05;
+      if (dt <= 0) return;
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(0,0,0,0.15)";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+
+      launchAcc += dt;
+      if (launchAcc >= nextLaunch) {
+        launchAcc = 0;
+        nextLaunch = rnd(0.72, 1.65);
+        launchRocket();
+        if (Math.random() < 0.22) {
+          rockets.push({ x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, ty: 0, hue: pick(HUES), type: pickType(), delay: rnd(0.12, 0.3), queued: true });
+        }
+      }
+
+      var i, p, n, alive, r, safe;
+
+      alive = 0;
+      for (i = 0; i < rockets.length; i++) {
+        r = rockets[i];
+        if (r.queued) {
+          r.delay -= dt;
+          if (r.delay > 0) { rockets[alive++] = r; continue; }
+          setPath(r);
+        }
+
+        r.px = r.x;
+        r.py = r.y;
+        r.vy += S * 0.34 * 0.30 * dt;
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+
+        var bt = textTight || textBox;
+        var behindText = bt &&
+          r.x > bt.x && r.x < bt.x + bt.w &&
+          r.y > bt.y && r.y < bt.y + bt.h;
+
+        if (!behindText) {
+          for (n = 0; n < 2; n++) {
+            spark(r.x + rnd(-1.5, 1.5), r.y + rnd(0, 6),
+              rnd(-26, 26), rnd(30, 110),
+              r.hue + rnd(-18, 18), rnd(0.28, 0.5), rnd(1.0, 2.0), S * 0.10, 1.5);
+          }
+
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = "hsl(" + r.hue + ",100%,82%)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(r.px, r.py);
+          ctx.lineTo(r.x, r.y);
+          ctx.stroke();
+        }
+
+        if (r.y <= r.ty || r.vy >= -30) {
+          burst(r.x, r.y, r.hue, r.type);
+          continue;
+        }
+        rockets[alive++] = r;
+      }
+      rockets.length = alive;
+
+      alive = 0;
+      for (i = 0; i < parts.length; i++) {
+        p = parts[i];
+        p.life -= dt;
+        if (p.life <= 0) { pool.push(p); continue; }
+
+        if (p.kind === "flash") {
+          var t = 1 - p.life / p.max;
+          var rad = p.maxR * (0.35 + 0.65 * t);
+          var fade = (1 - t) * (1 - t);
+          var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+          g.addColorStop(0, "hsla(" + p.hue + ",100%,94%," + (0.75 * fade).toFixed(3) + ")");
+          g.addColorStop(0.42, "hsla(" + p.hue + ",100%,74%," + (0.26 * fade).toFixed(3) + ")");
+          g.addColorStop(1, "hsla(" + p.hue + ",100%,60%,0)");
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad, 0, TAU);
+          ctx.fill();
+          parts[alive++] = p;
+          continue;
+        }
+
+        p.px = p.x;
+        p.py = p.y;
+        var damp = Math.exp(-p.drag * dt);
+        p.vx *= damp;
+        p.vy = p.vy * damp + p.grav * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        if (p.y > H + 60 || p.x < -80 || p.x > W + 80) { pool.push(p); continue; }
+
+        var lt = p.life / p.max;
+        ctx.globalAlpha = lt > 0.7 ? 1 : Math.max(0, lt / 0.7);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size;
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        parts[alive++] = p;
+      }
+      parts.length = alive;
+
+      ctx.globalAlpha = 1;
+    }
+
+    function resize() {
+      S = Math.min(W, H);
+      cv.width = Math.round(W * DPR);
+      cv.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      measure();
+    }
+
+    function start() {
+      measure();
+      if (running) return;
+      running = true;
+      last = 0;
+      launchAcc = 0;
+      nextLaunch = 0.15;
+      launchRocket();
+      launchRocket();
+      rafId = requestAnimationFrame(frame);
+    }
+
+    return {
+      start: start,
+      resize: resize,
+      measure: measure,
+      burstAt: function (x, y) {
+        var a = avoid(x, y);
+        burst(a.x, a.y, pick(HUES), pickType());
+      }
+    };
+  })();
+
+  /* ============================ flowers ============================ */
+
+  var FLOWER = (function () {
+    var wrap = document.getElementById("flower-stage");
+    var box = wrap.querySelector(".flowers");
+
+    /* the scene is drawn in vmin: at scale 1 the grass spans ~111vmin and the
+       bouquet stands ~78vmin tall. Keep the blooms inside the frame (grass tips
+       may run off the edge, as in the original) and keep the bouquet top below
+       the text. */
+    var W_GRASS = 111, H_BLOOM = 89;
+
+    function fit() {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var vmin = Math.min(vw, vh) / 100;
+      var byWidth = (vw * 1.25) / (W_GRASS * vmin);
+      var byHeight = (vh * 0.50) / (H_BLOOM * vmin);
+      var s = Math.min(1.12, byWidth, byHeight);
+      box.style.setProperty("--fs", s.toFixed(3));
+      /* where the blooms start, so the text can sit above them at any size */
+      var top = vh - 3 * vmin - s * H_BLOOM * vmin;
+      document.documentElement.style.setProperty("--btop", Math.round(top) + "px");
+    }
+
+    return { fit: fit };
+  })();
+
+  /* ============================ stage flow ============================ */
+
+  var stage = "none";
+  var stageTimer = 0;
+  var flowersStarted = false;
+
+  /* the repo's staggered grow runs ~6.8s from the class flip; hold past that
+     so the bouquet is fully open and swaying before the greeting */
+  var FLOWERS_MS = 8200;
+
+  function show(name) {
+    var cur = document.querySelector(".stage.on");
+    if (cur) cur.classList.remove("on");
+    document.getElementById("st-" + name).classList.add("on");
+    stage = name;
+  }
+
+  function to(name, ms, fn) {
+    clearTimeout(stageTimer);
+    stageTimer = 0;
+    show(name);
+    if (fn) stageTimer = setTimeout(fn, ms);
+  }
+
+  function grow() {
+    /* flip the repo's gate so the grow starts now, not on load */
+    document.body.classList.remove("not-loaded");
+  }
+
+  function startFlowers() {
+    if (!flowersStarted) {
+      flowersStarted = true;
+      to("garden", 0, null);
+      FLOWER.fit();
+      /* two frames so the stage is painted before the growth begins */
+      requestAnimationFrame(function () {
+        requestAnimationFrame(grow);
+      });
+    }
+    clearTimeout(stageTimer);
+    stageTimer = setTimeout(afterFlowers, FLOWERS_MS);
+  }
+
+  function afterFlowers() {
+    startFinale();
+  }
+
+  function startFinale() {
+    clearTimeout(stageTimer);
+    stageTimer = 0;
+    document.body.classList.add("finale");
+    to("final", 0, null);
+    FX.measure();
+    setTimeout(function () { FX.start(); }, 260);
+  }
+
+  function begin() {
+    to("hello", 2200, function () {
+      to("name", 2400, startFlowers);
+    });
+  }
+
+  /* tap: skip forward, or set off a firework at the end */
+  window.addEventListener("pointerdown", function (e) {
+    if (e.button !== undefined && e.button > 0) return;
+    if (stage === "hello") {
+      to("name", 2400, startFlowers);
+    } else if (stage === "name") {
+      startFlowers();
+    } else if (stage === "garden") {
+      clearTimeout(stageTimer);
+      stageTimer = 0;
+      afterFlowers();
+    } else if (stage === "final") {
+      FX.burstAt(e.clientX, e.clientY);
+    }
+  }, { passive: true });
+
+  /* ============================ resize ============================ */
+
+  var resizeTimer = 0;
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var nw = window.innerWidth, nh = window.innerHeight;
+      if (Math.abs(nw - W) < 2 && Math.abs(nh - H) < Math.max(150, H * 0.2)) {
+        FX.measure();
+        return;
+      }
+      sizeSky();
+      FX.resize();
+      FLOWER.fit();
+    }, 140);
+  }
+
+  window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("orientationchange", function () {
+    setTimeout(function () { sizeSky(); FX.resize(); FLOWER.fit(); }, 240);
+  }, { passive: true });
+
+  /* ============================ boot ============================ */
+
+  sizeSky();
+  FLOWER.fit();
+  FX.resize();
+  begin();
+
+})();
+</script>
+</body>
+</html>
